@@ -313,6 +313,7 @@ function telaAmigo() {
           <p class="sub">voltam no seu Pix</p>
           <input class="campo" id="pix" placeholder="Sua chave Pix" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="Chave Pix" />
         </div>
+        <p class="aviso aviso-pix">${CADEADO}<span><b>Modo demonstração</b>Qualquer chave serve: não tem formato e não precisa ser real. Nenhum Pix é enviado e nada é salvo, o site usa só o localStorage deste celular, para visualização.</span></p>
       </div>
       <div class="acoes"><button class="btn" type="submit" disabled>Receber R$ 12,50</button></div>
     `,

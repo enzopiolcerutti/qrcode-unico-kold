@@ -735,6 +735,33 @@ h1 {
   .centro {
     gap: 10px;
   }
+  .check {
+    width: 56px;
+    height: 56px;
+  }
+  .pix {
+    margin-top: 0;
+    padding: 14px 14px 12px;
+  }
+  .pix .campo {
+    height: 54px;
+    margin-top: 8px;
+  }
+  .valor {
+    font-size: 38px;
+  }
+  .aviso-pix {
+    padding: 10px 12px;
+    font-size: 12.5px;
+    line-height: 1.35;
+  }
+}
+
+/* telas muito baixas (iPhone SE 1ª geração): some o check da confirmação */
+@media (max-height: 600px) {
+  .check:not(.grande) {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

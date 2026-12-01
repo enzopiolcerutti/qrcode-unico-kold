@@ -8,7 +8,8 @@
     "build": "vite build && node scripts/postbuild.mjs",
     "preview": "vite preview --host",
     "qr": "node scripts/qr-slide.mjs",
-    "deploy": "sh scripts/deploy.sh"
+    "deploy": "sh scripts/deploy.sh",
+    "qr:tampa": "node scripts/qr-tampa.mjs"
   },
   "dependencies": {
     "uqr": "0.1.3"

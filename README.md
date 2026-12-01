@@ -3,7 +3,8 @@
 **gelado pra um, melhor pra dois.** Site mobile do pitch final do Kold no Nestlé Campus Challenge.
 
 - Demo: https://enzopiolcerutti.github.io/qrcode-unico-kold/t/DEMO
-- QR do slide: [`qr/qr-kold-demo.png`](qr/qr-kold-demo.png) (2450 px) e [`qr/qr-kold-demo.svg`](qr/qr-kold-demo.svg)
+- QR do slide desenhado como a tampa (fundo transparente): [`qr/qr-tampa.png`](qr/qr-tampa.png) e [`qr/qr-tampa-legenda.png`](qr/qr-tampa-legenda.png) ("aponte a câmera para a tampa")
+- QR simples: [`qr/qr-kold-demo.png`](qr/qr-kold-demo.png) (2450 px) e [`qr/qr-kold-demo.svg`](qr/qr-kold-demo.svg)
 
 ## Telas
 
@@ -35,7 +36,8 @@ npm install
 npm run dev       # http://localhost:5173/qrcode-unico-kold/t/DEMO (e na rede local, pra testar no celular)
 npm run build     # gera dist/ (+ t/DEMO.html e 404.html pro GitHub Pages)
 npm run deploy    # publica dist/ na branch gh-pages
-npm run qr        # regenera o QR do slide
+npm run qr        # regenera o QR simples
+npm run qr:tampa  # regenera o QR na tampa
 ```
 
 Stack: Vite (só no build) + JavaScript puro + [`uqr`](https://github.com/unjs/uqr) para gerar QR. ~13 KB gzip no total.

@@ -1,0 +1,39 @@
+# Kold · site da demo
+
+**gelado pra um, melhor pra dois.** Site mobile do pitch final do Kold no Nestlé Campus Challenge.
+
+- Demo: https://enzopiolcerutti.github.io/qrcode-unico-kold/t/DEMO
+- QR do slide: [`qr/qr-kold-demo.png`](qr/qr-kold-demo.png) (2450 px) e [`qr/qr-kold-demo.svg`](qr/qr-kold-demo.svg)
+
+## Telas
+
+| Rota | Tela |
+| --- | --- |
+| `/t/:codigo` | Tampa escaneada: +1 ponto, cartela enchendo |
+| `/` | Minha cartela: pontos, dar presente, passar ponto |
+| `/presentear` | Link e QR do presente, com botão de compartilhar |
+| `/presente/:codigo?de=Nome` | Amigo: CPF → primeira compra confirmada → Pix → sucesso |
+| `/passar` → `/passar/:amigo` | Passar um ponto pra um amigo |
+
+**Resetar a demo:** segure o logo "Kold" por 3 segundos.
+
+## O que é simulado
+
+Não existe backend. Tudo roda no navegador:
+
+- **Estado**: `localStorage` de cada celular (`src/state.js`). Todo aparelho começa com 7/10 e 3 amigos fake.
+- **Código DEMO**: fixo, igual para todos, aceito infinitas vezes. Códigos únicos (`/t/K7F3Q9`) já são aceitos pela rota, **sem validação** (ver `registrarTampa`).
+- **CPF**: só valida o formato (dígitos verificadores, `src/cpf.js`), espera 1,2 s e aprova. Não é salvo em lugar nenhum: só aparece mascarado (`***.456.789-**`).
+- **Pix**: nenhum Pix é enviado e a chave não é guardada.
+
+## Rodar
+
+```sh
+npm install
+npm run dev       # http://localhost:5173/qrcode-unico-kold/t/DEMO (e na rede local, pra testar no celular)
+npm run build     # gera dist/ (+ t/DEMO.html e 404.html pro GitHub Pages)
+npm run deploy    # publica dist/ na branch gh-pages
+npm run qr        # regenera o QR do slide
+```
+
+Stack: Vite (só no build) + JavaScript puro + [`uqr`](https://github.com/unjs/uqr) para gerar QR. ~13 KB gzip no total.

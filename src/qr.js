@@ -1,7 +1,7 @@
 import { encode } from 'uqr';
 
 // Gera um QR em SVG (vetor, nítido em qualquer tela).
-export function qrSvg(texto, { ecc = 'M', borda = 3, cor = '#2A150B', fundo = '#F4E9DA' } = {}) {
+export function qrSvg(texto, { ecc = 'M', borda = 3, cor = '#2A150B', fundo = '#FFFFFF' } = {}) {
   const { data, size } = encode(texto, { ecc, border: borda });
   let d = '';
   for (let y = 0; y < size; y++) {

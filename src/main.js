@@ -11,6 +11,7 @@ const toastEl = document.getElementById('toast');
 
 let voltarPara = null; // rota do botão ←
 let flash = null; // efeito passado de uma tela para a próxima
+let aoSair = null; // desmonta a tela atual (ex.: desliga a câmera)
 
 const esc = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -24,11 +25,17 @@ const ICONE_PRESENTE =
 const CADEADO =
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 
+const ICONE_ESCANEAR =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="4"/></svg>';
+
+const ICONE_CAMERA =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6H7l1.6-2h6.8L17 6h1.5A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="3.6"/></svg>';
+
 const CHECK =
   '<svg class="check" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="27"/><path d="M17 29l7.5 7.5L40 21"/></svg>';
 
 const TAMPA = (() => {
-  // tampa de garrafa: borda serrilhada + miolo com "Kold"
+  // tampa branca de garrafa: borda serrilhada + logo Kold no miolo
   const pts = [];
   for (let i = 0; i < 168; i++) {
     const t = (i / 168) * Math.PI * 2;
@@ -36,10 +43,9 @@ const TAMPA = (() => {
     pts.push(`${(50 + r * Math.cos(t)).toFixed(2)},${(50 + r * Math.sin(t)).toFixed(2)}`);
   }
   return (
-    `<svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="${pts.join(' ')}" fill="#C8322A"/>` +
-    '<circle cx="50" cy="50" r="36" fill="#B32A23"/><circle cx="50" cy="50" r="36" fill="none" stroke="rgba(0,0,0,.2)" stroke-width="1.6"/>' +
-    '<ellipse cx="37" cy="28" rx="17" ry="7" fill="rgba(255,255,255,.13)" transform="rotate(-28 37 28)"/>' +
-    '<text x="50" y="57.5" text-anchor="middle" font-size="21" font-weight="900" letter-spacing="-1.2" fill="#F4E9DA">Kold</text></svg>'
+    `<svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="${pts.join(' ')}" fill="#FFFFFF" stroke="rgba(59,36,22,.1)" stroke-width=".6"/>` +
+    '<circle cx="50" cy="50" r="36" fill="#FBF8F3" stroke="rgba(59,36,22,.1)" stroke-width="1.2"/>' +
+    `<image href="${BASE}kold-logo.png" x="28.5" y="37.4" width="43" height="25.3"/></svg>`
   );
 })();
 
@@ -67,6 +73,7 @@ function ir(destino, { substituir = false } = {}) {
 function render() {
   const [a, b] = rota();
   if (a === 't' && b) telaTampa(b);
+  else if (a === 'escanear') telaEscanear();
   else if (a === 'presentear') telaPresentear();
   else if (a === 'presente' && b) telaAmigo();
   else if (a === 'passar' && b) telaConfirmarPasse(b);
@@ -76,6 +83,11 @@ function render() {
 }
 
 function montar(html, { voltar = null, tag = 'section' } = {}) {
+  if (aoSair) {
+    const sair = aoSair;
+    aoSair = null;
+    sair();
+  }
   view.innerHTML = `<${tag} class="tela">${html}</${tag}>`;
   voltarPara = voltar;
   voltarBtn.style.visibility = voltar === null ? 'hidden' : 'visible';
@@ -222,7 +234,8 @@ function telaCartela() {
       ${s.presenteEnviado ? '' : `<button class="pilula" type="button" id="presente">${ICONE_PRESENTE}1 presente pra enviar</button>`}
     </div>
     <div class="acoes">
-      <button class="btn" type="button" data-ir="passar">Passar um ponto</button>
+      <button class="btn" type="button" data-ir="escanear">${ICONE_ESCANEAR}Escaneie seu Kold</button>
+      <button class="btn sec" type="button" data-ir="passar">Passar um ponto</button>
     </div>
   `);
   const pilula = el.querySelector('#presente');
@@ -236,7 +249,154 @@ function telaCartela() {
   }
 }
 
-/* ---------- 3. Enviar presente sem Web Share: /presentear (QR + copiar link) ---------- */
+/* ---------- 3. Escanear: /escanear (a câmera do site lê o QR da tampa) ---------- */
+
+function telaEscanear() {
+  const el = montar(
+    `
+    <div class="centro">
+      <h1>Escaneie seu Kold</h1>
+      <div class="camera" id="camera">
+        <video muted playsinline autoplay></video>
+        <span class="mira"></span>
+        <span class="spin" aria-hidden="true"></span>
+      </div>
+      <p class="sub pequeno" id="dica">Aponte para o QR da tampa</p>
+    </div>
+  `,
+    { voltar: '' },
+  );
+  const caixa = el.querySelector('#camera');
+  const video = caixa.querySelector('video');
+  let stream = null;
+  let ativo = true;
+  let timer = null;
+  let ultimoAviso = 0;
+
+  function parar() {
+    ativo = false;
+    clearTimeout(timer);
+    if (stream) stream.getTracks().forEach((t) => t.stop());
+    stream = null;
+  }
+  // saiu do navegador e voltou: desliga a câmera e abre de novo
+  const aba = () => (document.visibilityState === 'visible' ? render() : parar());
+  document.addEventListener('visibilitychange', aba);
+  aoSair = () => {
+    parar();
+    document.removeEventListener('visibilitychange', aba);
+  };
+
+  iniciar();
+
+  async function iniciar() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return falhou(false);
+    const leitor = criarLeitorQr();
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        audio: false,
+        video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
+      });
+    } catch (e) {
+      return falhou(e && e.name === 'NotAllowedError');
+    }
+    if (!ativo) return parar(); // saiu da tela enquanto o celular pedia permissão
+    video.srcObject = stream;
+    try {
+      await video.play();
+    } catch {}
+    caixa.classList.add('ao-vivo');
+    let ler;
+    try {
+      ler = await leitor;
+    } catch {
+      return falhou(false);
+    }
+    const passo = async () => {
+      if (!ativo) return;
+      let texto = null;
+      try {
+        texto = await ler(video);
+      } catch {}
+      if (!ativo) return;
+      if (texto && leu(texto)) return;
+      timer = setTimeout(passo, 120);
+    };
+    passo();
+  }
+
+  function leu(texto) {
+    const codigo = codigoDaTampa(texto);
+    if (!codigo) {
+      if (Date.now() - ultimoAviso > 2500) {
+        ultimoAviso = Date.now();
+        toast('Esse QR não é de uma tampa Kold');
+      }
+      return false;
+    }
+    parar();
+    caixa.classList.add('lido');
+    if (navigator.vibrate) navigator.vibrate(30);
+    // substitui /escanear: o "voltar" da tela da tampa leva pra cartela, não pra câmera
+    setTimeout(() => el.isConnected && ir('t/' + codigo, { substituir: true }), 260);
+    return true;
+  }
+
+  function falhou(bloqueada) {
+    parar();
+    caixa.innerHTML = `<div class="camera-erro">${ICONE_CAMERA}<b>${bloqueada ? 'Câmera bloqueada' : 'Câmera indisponível'}</b>${
+      bloqueada ? 'Libere a câmera para este site nas configurações do navegador.' : 'Use a câmera do celular no QR da tampa.'
+    }</div>`;
+    el.querySelector('#dica').remove();
+    // a demo nunca trava: dá pra seguir com a tampa de demonstração
+    el.insertAdjacentHTML('beforeend', '<div class="acoes"><button class="btn sec" type="button" id="demo">Usar tampa de demonstração</button></div>');
+    el.querySelector('#demo').addEventListener('click', () => ir('t/' + S.CODIGO_DEMO, { substituir: true }));
+  }
+}
+
+// Aceita o link de uma tampa: …/t/CODIGO (o QR do slide aponta pra /t/DEMO).
+function codigoDaTampa(texto) {
+  try {
+    const m = new URL(texto.trim(), location.href).pathname.match(/\/t\/([A-Za-z0-9]+)\/?$/);
+    return m ? m[1] : null;
+  } catch {
+    return null;
+  }
+}
+
+// Leitor de QR: usa o BarcodeDetector nativo (Android/Chrome) e, onde não existe (iPhone),
+// o jsQR, carregado só quando a câmera abre.
+async function criarLeitorQr() {
+  if ('BarcodeDetector' in window) {
+    try {
+      const formatos = await window.BarcodeDetector.getSupportedFormats();
+      if (formatos.includes('qr_code')) {
+        const detector = new window.BarcodeDetector({ formats: ['qr_code'] });
+        return async (video) => {
+          const r = await detector.detect(video);
+          return r.length ? r[0].rawValue : null;
+        };
+      }
+    } catch {}
+  }
+  const { default: jsQR } = await import('jsqr');
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  return (video) => {
+    const vw = video.videoWidth;
+    const vh = video.videoHeight;
+    if (!vw || !vh) return null;
+    // lê só o quadrado do meio, que é o que aparece na tela
+    const lado = Math.min(vw, vh);
+    const px = Math.min(lado, 640);
+    if (canvas.width !== px) canvas.width = canvas.height = px;
+    ctx.drawImage(video, (vw - lado) / 2, (vh - lado) / 2, lado, lado, 0, 0, px, px);
+    const r = jsQR(ctx.getImageData(0, 0, px, px).data, px, px, { inversionAttempts: 'dontInvert' });
+    return r ? r.data : null;
+  };
+}
+
+/* ---------- 3b. Enviar presente sem Web Share: /presentear (QR + copiar link) ---------- */
 
 function telaPresentear() {
   const url = linkPresente();

@@ -11,12 +11,15 @@
 | Rota | Tela |
 | --- | --- |
 | `/t/:codigo` | Tampa escaneada: +1 ponto, cartela enchendo e, em seguida, **presente liberado** → "Enviar pra um amigo" (Web Share) |
-| `/` | Minha cartela: pontos, passar ponto (e "1 presente pra enviar", se ainda não enviou) |
+| `/` | Minha cartela: pontos, **Escaneie seu Kold**, passar ponto (e "1 presente pra enviar", se ainda não enviou) |
+| `/escanear` | Câmera do próprio site lê o QR da tampa e abre `/t/:codigo` (sem câmera: "Usar tampa de demonstração") |
 | `/presentear` | Reserva para aparelhos sem Web Share: QR e link do presente, com botão de copiar |
 | `/presente/:codigo` | Amigo: CPF → primeira compra confirmada → Pix → sucesso |
 | `/passar` → `/passar/:amigo` | Passar um ponto pra um amigo |
 
 Escanear libera **1 presente por pessoa**. Depois de enviado, os próximos scans dão só +1 ponto.
+
+**Visual:** o mesmo do Kold, clean. Fundo claro, bege do logo, marrom do café e tampa branca (`src/style.css`, logo em `public/kold-logo.png`).
 
 **Resetar a demo:** segure o logo "Kold" por 3 segundos (volta a 7/10 e devolve o presente).
 
@@ -40,4 +43,4 @@ npm run qr        # regenera o QR simples
 npm run qr:tampa  # regenera o QR na tampa
 ```
 
-Stack: Vite (só no build) + JavaScript puro + [`uqr`](https://github.com/unjs/uqr) para gerar QR. ~13 KB gzip no total.
+Stack: Vite (só no build) + JavaScript puro + [`uqr`](https://github.com/unjs/uqr) para gerar QR + [`jsQR`](https://github.com/cozmo/jsQR) para ler QR na câmera onde não há `BarcodeDetector` (iPhone). ~16 KB gzip no carregamento; o jsQR (~47 KB gzip) só baixa quando a câmera abre.

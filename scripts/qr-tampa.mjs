@@ -10,10 +10,11 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const URL_DEMO = process.argv[2] || 'https://enzopiolcerutti.github.io/qrcode-unico-kold/t/DEMO';
+// Kold: tampa branca, detalhes em bege, texto e QR em marrom café
 const COR = '#2A150B';
-const TAMPA = '#C8322A';
-const TAMPA_ESCURA = '#A9271F';
-const CREME = '#F4E9DA';
+const TAMPA = '#FFFFFF';
+const BEGE = '#E7D7C1';
+const CAFE = '#3B2416';
 const FONTE = "-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', Arial, sans-serif";
 
 const qr = encode(URL_DEMO, { ecc: 'H', border: 0 });
@@ -58,14 +59,14 @@ const circulo = `M ${c} ${c - rTexto} a ${rTexto} ${rTexto} 0 1 1 0 ${2 * rTexto
 
 const tampa = (dy = 0) => `
   <g transform="translate(0 ${dy})">
-    <ellipse cx="${c}" cy="${c + 70}" rx="${rBorda}" ry="${rBorda * 0.97}" fill="rgba(0,0,0,0.38)" filter="url(#sombra)"/>
-    <polygon points="${pts.join(' ')}" fill="${TAMPA}"/>
-    <circle cx="${c}" cy="${c}" r="${rBorda - 46}" fill="none" stroke="${TAMPA_ESCURA}" stroke-width="10"/>
+    <ellipse cx="${c}" cy="${c + 70}" rx="${rBorda}" ry="${rBorda * 0.97}" fill="rgba(59,36,22,0.32)" filter="url(#sombra)"/>
+    <polygon points="${pts.join(' ')}" fill="${TAMPA}" stroke="${BEGE}" stroke-width="6"/>
+    <circle cx="${c}" cy="${c}" r="${rBorda - 46}" fill="none" stroke="${BEGE}" stroke-width="10"/>
     <path id="borda" d="${circulo}" fill="none"/>
-    <text font-family="${FONTE}" font-size="134" font-weight="900" fill="${CREME}" dominant-baseline="central">
+    <text font-family="${FONTE}" font-size="134" font-weight="900" fill="${CAFE}" dominant-baseline="central">
       <textPath href="#borda" textLength="${(volta - 40).toFixed(0)}" lengthAdjust="spacing">KOLD · GELADO PRA UM · MELHOR PRA DOIS ·</textPath>
     </text>
-    <circle cx="${c}" cy="${c}" r="${rBranco + 26}" fill="${TAMPA_ESCURA}"/>
+    <circle cx="${c}" cy="${c}" r="${rBranco + 26}" fill="${BEGE}"/>
     <circle cx="${c}" cy="${c}" r="${rBranco}" fill="#FFFFFF"/>
     <path d="${d}" fill="${COR}" shape-rendering="crispEdges"/>
   </g>`;
@@ -74,7 +75,7 @@ const defs = `<defs><filter id="sombra" x="-20%" y="-20%" width="140%" height="1
 const svgTampa = `<svg xmlns="http://www.w3.org/2000/svg" width="${L}" height="${L}" viewBox="0 0 ${L} ${L}">${defs}${tampa()}</svg>\n`;
 const H2 = L + 560;
 const svgLegenda = `<svg xmlns="http://www.w3.org/2000/svg" width="${L}" height="${H2}" viewBox="0 0 ${L} ${H2}">${defs}${tampa()}
-  <text x="${c}" y="${L + 300}" text-anchor="middle" font-family="${FONTE}" font-size="190" font-weight="800" letter-spacing="-4" fill="${CREME}">aponte a câmera para a tampa</text>
+  <text x="${c}" y="${L + 300}" text-anchor="middle" font-family="${FONTE}" font-size="190" font-weight="800" letter-spacing="-4" fill="${CAFE}">aponte a câmera para a tampa</text>
 </svg>\n`;
 
 const dir = fileURLToPath(new URL('../qr/', import.meta.url));

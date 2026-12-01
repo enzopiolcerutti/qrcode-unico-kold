@@ -10,7 +10,7 @@ const URL_DEMO = process.argv[2] || 'https://enzopiolcerutti.github.io/qrcode-un
 const MODULO = 50; // px por módulo no PNG
 const MARGEM = 4; // zona branca obrigatória (4 módulos)
 const COR = '#2A150B';
-const TAMPA = '#C8322A';
+const TAMPA = '#3B2416';
 const CREME = '#F4E9DA';
 
 // ECC H (30%): aguenta o "Kold" no centro com folga

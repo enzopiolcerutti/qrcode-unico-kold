@@ -12,6 +12,7 @@
     "qr:tampa": "node scripts/qr-tampa.mjs"
   },
   "dependencies": {
+    "jsqr": "1.4.0",
     "uqr": "0.1.3"
   },
   "devDependencies": {

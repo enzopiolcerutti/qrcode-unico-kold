@@ -7,11 +7,11 @@ import { dirname, join } from 'node:path';
 const dist = new URL('../dist/', import.meta.url).pathname;
 const index = join(dist, 'index.html');
 
-for (const rota of ['t/DEMO', 'presentear', 'passar']) {
+for (const rota of ['t/DEMO', 'escanear', 'presentear', 'passar']) {
   const destino = join(dist, `${rota}.html`);
   mkdirSync(dirname(destino), { recursive: true });
   copyFileSync(index, destino);
 }
 copyFileSync(index, join(dist, '404.html'));
 writeFileSync(join(dist, '.nojekyll'), '');
-console.log('postbuild: t/DEMO.html, presentear.html, passar.html, 404.html, .nojekyll');
+console.log('postbuild: t/DEMO.html, escanear.html, presentear.html, passar.html, 404.html, .nojekyll');

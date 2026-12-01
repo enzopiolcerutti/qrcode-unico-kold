@@ -23,7 +23,7 @@ Não existe backend. Tudo roda no navegador:
 
 - **Estado**: `localStorage` de cada celular (`src/state.js`). Todo aparelho começa com 7/10 e 3 amigos fake.
 - **Código DEMO**: fixo, igual para todos, aceito infinitas vezes. Códigos únicos (`/t/K7F3Q9`) já são aceitos pela rota, **sem validação** (ver `registrarTampa`).
-- **CPF**: só valida o formato (dígitos verificadores, `src/cpf.js`), espera 1,2 s e aprova. Não é salvo em lugar nenhum: só aparece mascarado (`***.456.789-**`).
+- **CPF**: aceita qualquer número de 11 dígitos, espera 1,2 s e aprova. Não é salvo em lugar nenhum: só aparece mascarado (`***.456.789-**`). A tela avisa isso.
 - **Pix**: nenhum Pix é enviado e a chave não é guardada.
 
 ## Rodar

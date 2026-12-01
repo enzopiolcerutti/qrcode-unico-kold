@@ -1,6 +1,6 @@
 import './style.css';
 import * as S from './state.js';
-import { formatarCpf, cpfValido, cpfMascarado, soDigitos } from './cpf.js';
+import { formatarCpf, cpfMascarado, soDigitos } from './cpf.js';
 import { qrSvg } from './qr.js';
 
 const BASE = import.meta.env.BASE_URL; // "/qrcode-unico-kold/"
@@ -20,6 +20,9 @@ const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const ICONE_PRESENTE =
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="8.5" width="17" height="4" rx="1"/><path d="M5 12.5V20h14v-7.5M12 8.5V20M12 8.5S10.5 4 8 4.5 7 8.5 12 8.5zM12 8.5s1.5-4.5 4-4 1 4-4 4z"/></svg>';
+
+const CADEADO =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 
 const CHECK =
   '<svg class="check" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="27"/><path d="M17 29l7.5 7.5L40 21"/></svg>';
@@ -267,7 +270,7 @@ function telaAmigo() {
         <h1>Seu CPF</h1>
         <p class="sub">pra confirmar que é sua primeira compra</p>
         <input class="campo" id="cpf" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" maxlength="14" aria-label="CPF" />
-        <p class="erro" id="erro" role="alert"></p>
+        <p class="aviso">${CADEADO}<span><b>Modo demonstração</b>Qualquer CPF funciona. Ele não é salvo nem enviado: o site usa só o localStorage deste celular, apenas para visualização.</span></p>
       </div>
       <div class="acoes"><button class="btn" type="submit" disabled>Confirmar</button></div>
     `,
@@ -276,32 +279,23 @@ function telaAmigo() {
     form.noValidate = true;
     const input = form.querySelector('#cpf');
     const btn = form.querySelector('button');
-    const erro = form.querySelector('#erro');
 
     input.addEventListener('input', () => {
       input.value = formatarCpf(input.value);
       btn.disabled = soDigitos(input.value).length !== 11;
-      erro.textContent = '';
-      input.classList.remove('invalido');
     });
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (btn.disabled) return;
-      if (!cpfValido(input.value)) {
-        erro.textContent = 'CPF inválido';
-        input.classList.remove('invalido');
-        void input.offsetWidth;
-        input.classList.add('invalido');
-        return;
-      }
+      // DEMO: aceita qualquer número com 11 dígitos (sem checar dígito verificador).
       const mascarado = cpfMascarado(input.value);
       input.value = ''; // o CPF não fica guardado em lugar nenhum
       input.placeholder = mascarado;
       input.disabled = true;
       input.blur();
       carregando(btn, 'Verificando…');
-      // SIMULAÇÃO: não existe checagem real de primeira compra. Espera 1,2 s e aprova.
+      // SIMULAÇÃO: não existe checagem real de primeira compra. Espera 1,2 s e aprova sempre.
       await esperar(1200);
       passoPix(mascarado);
     });
@@ -327,7 +321,7 @@ function telaAmigo() {
     form.noValidate = true;
     const input = form.querySelector('#pix');
     const btn = form.querySelector('button');
-    input.addEventListener('input', () => (btn.disabled = input.value.trim().length < 3));
+    input.addEventListener('input', () => (btn.disabled = input.value.trim().length === 0));
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (btn.disabled) return;

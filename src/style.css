@@ -209,8 +209,15 @@ h1 {
   cursor: default;
 }
 
-.btn.carregando:disabled {
-  opacity: 0.85;
+.btn.carregando:disabled,
+.btn.feito:disabled {
+  opacity: 0.9;
+}
+
+.btn.feito {
+  background: var(--caramelo);
+  color: var(--cafe);
+  box-shadow: none;
 }
 
 .btn svg {
@@ -311,6 +318,30 @@ h1 {
   height: 52%;
 }
 
+.pilula {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(217, 149, 74, 0.14);
+  box-shadow: inset 0 0 0 1.5px rgba(217, 149, 74, 0.5);
+  color: var(--caramelo);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.pilula svg {
+  width: 18px;
+  height: 18px;
+}
+
+.pilula:disabled {
+  opacity: 0.75;
+  cursor: default;
+}
+
 .selo {
   background: var(--caramelo);
   color: var(--cafe);
@@ -357,6 +388,108 @@ h1 {
   font-weight: 600;
   color: var(--creme-3);
   padding: 14px 8px 0;
+}
+
+/* ---------- Presente liberado (2º tempo da tela da tampa) ---------- */
+
+.tela-tampa .tampa-anim {
+  transition: height 0.45s cubic-bezier(0.4, 0, 0.2, 1), margin 0.45s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.25s;
+}
+
+.tela-tampa.liberado .tampa-anim {
+  height: 0;
+  margin-bottom: -14px;
+  opacity: 0;
+}
+
+.revelar {
+  width: 100%;
+  max-width: 330px;
+  display: grid;
+  grid-template-rows: 0fr;
+  margin-top: -14px;
+  transition: grid-template-rows 0.5s cubic-bezier(0.4, 0, 0.2, 1), margin 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.revelar > div {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.liberado .revelar {
+  grid-template-rows: 1fr;
+  margin-top: 0;
+}
+
+.presente {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  border-radius: 24px;
+  background: linear-gradient(180deg, rgba(217, 149, 74, 0.18), rgba(217, 149, 74, 0.06));
+  box-shadow: inset 0 0 0 1.5px rgba(217, 149, 74, 0.45);
+  text-align: left;
+  opacity: 0;
+  transform: translateY(18px) scale(0.98);
+  transition: opacity 0.35s 0.15s, transform 0.5s 0.1s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+.liberado .presente {
+  opacity: 1;
+  transform: none;
+}
+
+.presente-topo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.presente-icone {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 15px;
+  background: var(--caramelo);
+  color: var(--cafe);
+  display: grid;
+  place-items: center;
+}
+
+.presente-icone svg {
+  width: 26px;
+  height: 26px;
+}
+
+.liberado .presente-icone {
+  animation: balanca 0.7s ease-in-out 0.6s;
+}
+
+.presente-texto {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--creme-2);
+}
+
+.presente-texto b {
+  display: block;
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--creme);
+}
+
+/* "Ver minha cartela" vira link discreto quando o presente aparece */
+.tela-tampa .acoes .btn {
+  transition: background 0.35s, box-shadow 0.35s, color 0.35s, min-height 0.35s, font-size 0.35s, transform 0.12s;
+}
+
+.tela-tampa.liberado .acoes .btn {
+  min-height: 46px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--creme-2);
+  font-size: 17px;
 }
 
 /* ---------- Presente (QR) ---------- */
@@ -714,6 +847,18 @@ h1 {
   }
 }
 
+@keyframes balanca {
+  20% {
+    transform: rotate(-12deg);
+  }
+  45% {
+    transform: rotate(10deg);
+  }
+  70% {
+    transform: rotate(-5deg);
+  }
+}
+
 @keyframes girar {
   to {
     transform: rotate(360deg);
@@ -738,6 +883,12 @@ h1 {
   .check {
     width: 56px;
     height: 56px;
+  }
+  .tela-tampa.liberado .tampa-anim {
+    margin-bottom: -10px;
+  }
+  .revelar {
+    margin-top: -10px;
   }
   .pix {
     margin-top: 0;

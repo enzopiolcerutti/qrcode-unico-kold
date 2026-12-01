@@ -144,6 +144,7 @@ function telaTampa(bruto) {
     history.replaceState({ tampa: codigo, resultado: r }, '');
   }
   const demo = codigo === S.CODIGO_DEMO;
+  const comPresente = S.presentePendente();
 
   const el = montar(`
     <div class="centro">
@@ -152,11 +153,55 @@ function telaTampa(bruto) {
       ${r.completou ? '<p class="sub destaque">Seu próximo Kold é grátis</p>' : ''}
       ${contagemHtml(r.antes)}
       ${cartelaHtml(r.depois, { novo: r.depois - 1 })}
+      ${
+        comPresente
+          ? `<div class="revelar"><div>
+        <div class="presente">
+          <div class="presente-topo">
+            <span class="presente-icone">${ICONE_PRESENTE}</span>
+            <span class="presente-texto"><b>Presente liberado</b>1 Kold pra quem nunca provou</span>
+          </div>
+          <button class="btn" type="button" id="enviar">Enviar pra um amigo</button>
+        </div>
+      </div></div>`
+          : ''
+      }
     </div>
     <div class="acoes"><button class="btn" type="button" data-ir="">Ver minha cartela</button></div>
     ${demo ? '<p class="rodape">código de demonstração · na garrafa real, cada tampa tem o seu</p>' : ''}
   `);
+  el.classList.add('tela-tampa');
   trocarNumero(el, r.depois, 850);
+  if (comPresente) {
+    // 2º tempo: depois do +1, a tampa sai e o presente aparece
+    setTimeout(() => el.isConnected && el.classList.add('liberado'), 1800);
+    const enviar = el.querySelector('#enviar');
+    enviar.addEventListener('click', () => enviarPresente(enviar));
+  }
+}
+
+/* Escanear a tampa libera 1 presente: um link que o amigo abre no celular dele. */
+function linkPresente() {
+  return `${location.origin}${BASE}presente/${S.codigoPresente()}`;
+}
+
+const TEXTO_CONVITE = 'Te dei um Kold! Gelado pra um, melhor pra dois.';
+
+async function enviarPresente(btn) {
+  const url = linkPresente();
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: 'Kold', text: TEXTO_CONVITE, url });
+      S.marcarPresenteEnviado();
+      btn.disabled = true;
+      btn.classList.add('feito');
+      btn.textContent = 'Presente enviado ✓';
+      return;
+    } catch (e) {
+      if (e && e.name === 'AbortError') return; // fechou o menu sem enviar
+    }
+  }
+  ir('presentear'); // sem Web Share: mostra o QR e o botão de copiar link
 }
 
 /* ---------- 2. Minha cartela: / ---------- */
@@ -174,12 +219,14 @@ function telaCartela() {
       ${contagemHtml(passou ? f.antes : s.pontos, 'grande')}
       ${cartelaHtml(passou ? f.antes : s.pontos, passou ? { saindo: f.antes - 1 } : {})}
       ${s.gratis > 0 ? `<p class="selo">${s.gratis === 1 ? '1 Kold grátis liberado' : `${s.gratis} Kolds grátis liberados`}</p>` : `<p class="sub pequeno">faltam ${faltam} pro Kold grátis</p>`}
+      ${s.presenteEnviado ? '' : `<button class="pilula" type="button" id="presente">${ICONE_PRESENTE}1 presente pra enviar</button>`}
     </div>
     <div class="acoes">
-      <button class="btn" type="button" data-ir="presentear">${ICONE_PRESENTE}Dar um Kold de presente</button>
-      <button class="btn sec" type="button" data-ir="passar">Passar um ponto</button>
+      <button class="btn" type="button" data-ir="passar">Passar um ponto</button>
     </div>
   `);
+  const pilula = el.querySelector('#presente');
+  if (pilula) pilula.addEventListener('click', () => enviarPresente(pilula));
 
   if (passou) {
     trocarNumero(el, s.pontos, 650);
@@ -189,11 +236,11 @@ function telaCartela() {
   }
 }
 
-/* ---------- 3. Dar presente: /presentear ---------- */
+/* ---------- 3. Enviar presente sem Web Share: /presentear (QR + copiar link) ---------- */
 
 function telaPresentear() {
-  const codigo = S.codigoPresente();
-  const url = `${location.origin}${BASE}presente/${codigo}?de=${encodeURIComponent(S.EU)}`;
+  const url = linkPresente();
+  const rotulo = navigator.share ? 'Compartilhar' : 'Copiar link';
 
   const el = montar(
     `
@@ -202,25 +249,26 @@ function telaPresentear() {
       <div class="qr-card">${qrSvg(url)}</div>
       <p class="link">${esc(url.replace(/^https?:\/\//, ''))}</p>
     </div>
-    <div class="acoes"><button class="btn" type="button" id="compartilhar">Compartilhar</button></div>
+    <div class="acoes"><button class="btn" type="button" id="compartilhar">${rotulo}</button></div>
   `,
     { voltar: '' },
   );
 
   const btn = el.querySelector('#compartilhar');
   btn.addEventListener('click', async () => {
-    const dados = { title: 'Kold', text: 'Te dei um Kold! Gelado pra um, melhor pra dois.', url };
     if (navigator.share) {
       try {
-        await navigator.share(dados);
+        await navigator.share({ title: 'Kold', text: TEXTO_CONVITE, url });
+        S.marcarPresenteEnviado();
         return;
       } catch (e) {
         if (e && e.name === 'AbortError') return; // a pessoa fechou o menu
       }
     }
     const ok = await copiar(url);
+    if (ok) S.marcarPresenteEnviado();
     btn.textContent = ok ? 'Link copiado ✓' : 'Copie o link acima';
-    setTimeout(() => (btn.textContent = 'Compartilhar'), 2200);
+    setTimeout(() => (btn.textContent = rotulo), 2200);
   });
 }
 
@@ -244,7 +292,7 @@ async function copiar(texto) {
   return ok;
 }
 
-/* ---------- 4. Tela do amigo: /presente/:codigo?de=Nome ---------- */
+/* ---------- 4. Tela do amigo: /presente/:codigo (aceita ?de=Nome, opcional) ---------- */
 
 function telaAmigo() {
   const de = (new URLSearchParams(location.search).get('de') || '').trim().slice(0, 24);
@@ -256,7 +304,7 @@ function telaAmigo() {
       <div class="centro">
         <div class="tampa-anim">${TAMPA}<span class="selo-mais">presente</span></div>
         <h1>Você ganhou um Kold</h1>
-        <p class="sub">${de ? `${esc(de)} te deu de presente` : 'um amigo te deu de presente'}</p>
+        <p class="sub">${de ? `${esc(de)} te deu de presente` : 'presente de um amigo que já provou'}</p>
         <p class="sub pequeno">Compre o seu na cantina e o valor volta no seu Pix.</p>
       </div>
       <div class="acoes"><button class="btn" type="button" id="seguir">Já comprei o meu</button></div>

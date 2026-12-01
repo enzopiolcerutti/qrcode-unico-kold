@@ -9,13 +9,15 @@
 
 | Rota | Tela |
 | --- | --- |
-| `/t/:codigo` | Tampa escaneada: +1 ponto, cartela enchendo |
-| `/` | Minha cartela: pontos, dar presente, passar ponto |
-| `/presentear` | Link e QR do presente, com botão de compartilhar |
-| `/presente/:codigo?de=Nome` | Amigo: CPF → primeira compra confirmada → Pix → sucesso |
+| `/t/:codigo` | Tampa escaneada: +1 ponto, cartela enchendo e, em seguida, **presente liberado** → "Enviar pra um amigo" (Web Share) |
+| `/` | Minha cartela: pontos, passar ponto (e "1 presente pra enviar", se ainda não enviou) |
+| `/presentear` | Reserva para aparelhos sem Web Share: QR e link do presente, com botão de copiar |
+| `/presente/:codigo` | Amigo: CPF → primeira compra confirmada → Pix → sucesso |
 | `/passar` → `/passar/:amigo` | Passar um ponto pra um amigo |
 
-**Resetar a demo:** segure o logo "Kold" por 3 segundos.
+Escanear libera **1 presente por pessoa**. Depois de enviado, os próximos scans dão só +1 ponto.
+
+**Resetar a demo:** segure o logo "Kold" por 3 segundos (volta a 7/10 e devolve o presente).
 
 ## O que é simulado
 

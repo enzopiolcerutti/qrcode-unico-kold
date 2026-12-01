@@ -4,7 +4,6 @@
 
 export const META = 10;
 export const CODIGO_DEMO = 'DEMO';
-export const EU = 'Rafa'; // nome de quem dá o presente na demo
 
 const CHAVE = 'kold:demo:v1';
 
@@ -18,6 +17,7 @@ function estadoInicial() {
       { id: 'bia', nome: 'Bia', pontos: 3 },
     ],
     presente: null, // código do link de presente, gerado uma vez
+    presenteEnviado: false, // escanear libera 1 presente por pessoa, até ser enviado
   };
 }
 
@@ -77,6 +77,16 @@ export function passarPonto(idAmigo) {
   amigo.pontos += 1;
   salvar(s);
   return { antes, depois: s.pontos, nome: amigo.nome, completou: amigo.pontos >= META };
+}
+
+export function presentePendente() {
+  return !ler().presenteEnviado;
+}
+
+export function marcarPresenteEnviado() {
+  const s = ler();
+  s.presenteEnviado = true;
+  salvar(s);
 }
 
 export function codigoPresente() {

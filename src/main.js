@@ -335,7 +335,8 @@ function telaAmigo() {
   }
 
   function sucesso() {
-    montar(`
+    montar(
+      `
       <div class="centro">
         ${CHECK.replace('class="check"', 'class="check grande"')}
         <h1>Pix enviado!</h1>
@@ -343,7 +344,10 @@ function telaAmigo() {
         <p class="sub">a caminho da sua conta</p>
       </div>
       <p class="slogan">gelado pra um, melhor pra dois.</p>
-    `);
+      <div class="acoes"><button class="btn" type="button" data-ir="">Voltar ao início</button></div>
+    `,
+      { voltar: '' },
+    );
   }
 }
 
